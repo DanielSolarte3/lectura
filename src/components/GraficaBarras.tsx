@@ -2,7 +2,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Legend,
+  LabelList,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -30,7 +30,7 @@ export default function GraficaBarras({
   altura = 320,
 }: Props) {
   // Ancho mínimo según el número de barras; si no cabe, se desplaza de lado
-  const ancho = Math.max(datos.length * (series.length * 30 + 32), 300);
+  const ancho = Math.max(datos.length * (series.length * 44 + 32), 300);
 
   return (
     <figure className="grafica">
@@ -39,8 +39,9 @@ export default function GraficaBarras({
         <div style={{ minWidth: ancho, height: altura }}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
+              key={series.map((s) => s.clave).join("|")}
               data={datos}
-              margin={{ top: 8, right: 12, left: 0, bottom: 4 }}
+              margin={{ top: 22, right: 12, left: 0, bottom: 4 }}
             >
               <CartesianGrid vertical={false} stroke="#e5e7eb" />
               <XAxis
@@ -78,13 +79,6 @@ export default function GraficaBarras({
                     : texto;
                 }}
               />
-              {series.length > 1 && (
-                <Legend
-                  formatter={(valor) => (
-                    <span style={{ color: "var(--muted)" }}>{valor}</span>
-                  )}
-                />
-              )}
               {series.map((s, i) => (
                 <Bar
                   key={s.clave}
@@ -93,12 +87,35 @@ export default function GraficaBarras({
                   fill={s.color ?? COLORES[i % COLORES.length]}
                   radius={[4, 4, 0, 0]}
                   maxBarSize={48}
-                />
+                >
+                  <LabelList
+                    dataKey={s.clave}
+                    position="top"
+                    formatter={(valor: unknown) =>
+                      porcentaje ? `${Number(valor)}%` : String(valor)
+                    }
+                    style={{ fontSize: 11, fill: "#6b7280" }}
+                  />
+                </Bar>
               ))}
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
+
+      {series.length > 1 && (
+        <ul className="leyenda">
+          {series.map((s, i) => (
+            <li key={s.clave}>
+              <span
+                className="leyenda-color"
+                style={{ background: s.color ?? COLORES[i % COLORES.length] }}
+              />
+              {s.nombre}
+            </li>
+          ))}
+        </ul>
+      )}
     </figure>
   );
 }

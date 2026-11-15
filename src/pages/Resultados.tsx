@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import Modal from "../components/Modal";
+import IconoInfo from "../components/IconoInfo";
 import {
   datosNiveles,
   datosEstudiante,
@@ -212,8 +213,6 @@ export default function Resultados() {
       </section>
 
       <section>
-        <h2>Estudiantes por nivel</h2>
-
         <div className="segmentado" role="group" aria-label="Pruebas a mostrar">
           {(["ambos", "pre", "post"] as const).map((op) => (
             <button
@@ -278,29 +277,31 @@ export default function Resultados() {
                   <td>{f.cambio ? CAMBIO[f.cambio] : "—"}</td>
                   <td>
                     <div className="estado-celda">
-                      <span>
-                        {f.incluido
-                          ? "Incluido"
-                          : `Excluido: ${f.motivos.join("; ")}`}
-                      </span>
+                      <span>{f.incluido ? "Incluido" : "Excluido"}</span>
+                      {!f.incluido && (
+                        <IconoInfo texto={f.motivos.join("\n")} />
+                      )}
                     </div>
                   </td>
                   <td>
                     <button
                       type="button"
-                      className="boton-chico"
+                      className="boton-chico boton-grafica"
                       onClick={() => setVerEstudiante(f)}
+                      title="Ver gráfica"
+                      aria-label={`Ver gráfica de ${f.codigo}`}
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
+                        width="18"
+                        height="18"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="1.8"
                         strokeLinecap="round"
                         strokeLinejoin="round"
+                        aria-hidden="true"
                       >
                         <path d="M4 20V11" />
                         <path d="M10 20V4" />

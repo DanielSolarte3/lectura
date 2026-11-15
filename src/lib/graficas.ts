@@ -14,12 +14,12 @@ export type FilaGrafica = {
 export const SERIE_PRE: Serie = {
   clave: "pre",
   nombre: "Pre-Test",
-  color: "#EA580C",
+  color: "#2563eb",
 };
 export const SERIE_POST: Serie = {
   clave: "post",
   nombre: "Post-Test",
-  color: "#2563eb",
+  color: "#EA580C",
 };
 
 const NIVELES: Nivel[] = ["literal", "inferencial", "critico"];
