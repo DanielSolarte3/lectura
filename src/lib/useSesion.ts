@@ -19,7 +19,21 @@ export function useSesion() {
 
   return { sesion, cargando };
 }
+
+export type Rol = "admin" | "profesor" | "consulta";
+
+export function rolDeSesion(sesion: Session | null): Rol | null {
+  const rol = sesion?.user.app_metadata?.rol;
+  return rol === "admin" || rol === "profesor" || rol === "consulta"
+    ? rol
+    : null;
+}
+
+export function useRol() {
+  const { sesion, cargando } = useSesion();
+  return { rol: rolDeSesion(sesion), cargando };
+}
+
 export function useEsAdmin() {
-  const { sesion } = useSesion();
-  return sesion?.user.app_metadata?.rol === "admin";
+  return useRol().rol === "admin";
 }

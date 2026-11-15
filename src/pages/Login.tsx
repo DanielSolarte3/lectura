@@ -19,7 +19,7 @@ export default function Login() {
     });
     setCargando(false);
     if (error) setError("Usuario o contraseña incorrectos.");
-    else navigate("/captura", { replace: true });
+    else navigate("/", { replace: true });
   }
 
   return (
