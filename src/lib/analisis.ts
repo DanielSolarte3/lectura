@@ -187,3 +187,34 @@ export function sumarPorTexto(sumas: SumaPregunta[]): SumaTexto[] {
   }
   return [...mapa.values()];
 }
+
+/** ¿Algún estudiante tiene un Post-Test válido (con el mínimo de respuestas)? */
+export const hayPostValido = (filas: FilaEstudiante[]) =>
+  filas.some((f) => f.post?.nivel != null);
+
+/**
+ * Resumen para cuando todavía no hay Post-Test: cuenta el Pre-Test de todos los
+ * estudiantes que lo presentaron con el mínimo de respuestas.
+ * Aquí "incluidos" son los que tienen Pre-Test válido.
+ */
+export function resumirSoloPre(filas: FilaEstudiante[]): Resumen {
+  const r: Resumen = {
+    total: filas.length,
+    incluidos: 0,
+    excluidos: 0,
+    pre: { literal: 0, inferencial: 0, critico: 0 },
+    post: { literal: 0, inferencial: 0, critico: 0 },
+    mejoraron: 0,
+    iguales: 0,
+    bajaron: 0,
+  };
+  for (const f of filas) {
+    if (f.pre?.nivel) {
+      r.incluidos++;
+      r.pre[f.pre.nivel]++;
+    } else {
+      r.excluidos++;
+    }
+  }
+  return r;
+}

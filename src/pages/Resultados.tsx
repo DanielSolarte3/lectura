@@ -23,6 +23,8 @@ import {
 import {
   armarFilas,
   resumir,
+  resumirSoloPre,
+  hayPostValido,
   sumarPorPregunta,
   sumarPorTexto,
   ETIQUETA,
@@ -72,7 +74,14 @@ export default function Resultados() {
     () => armarFilas(resultados, preId, postId),
     [resultados, preId, postId],
   );
-  const resumen = useMemo(() => resumir(filas), [filas]);
+  const soloPre = useMemo(
+    () => filas.length > 0 && !hayPostValido(filas),
+    [filas],
+  );
+  const resumen = useMemo(
+    () => (soloPre ? resumirSoloPre(filas) : resumir(filas)),
+    [filas, soloPre],
+  );
   const sumasPre = useMemo(
     () => sumarPorPregunta(porPregunta, preId, "todos"),
     [porPregunta, preId],
@@ -113,8 +122,9 @@ export default function Resultados() {
   );
 
   const datosGrafica = useMemo(() => datosNiveles(resumen), [resumen]);
-  const seriesGrafica =
-    vistaNiveles === "pre"
+  const seriesGrafica = soloPre
+    ? [SERIE_PRE]
+    : vistaNiveles === "pre"
       ? [SERIE_PRE]
       : vistaNiveles === "post"
         ? [SERIE_POST]
@@ -179,10 +189,29 @@ export default function Resultados() {
 
       <section>
         <h2>Resumen</h2>
+
+        {soloPre && (
+          <p className="editando">
+            Aún no hay Post-Test válidos: se muestran solo los resultados del
+            Pre-Test.
+          </p>
+        )}
+
         <p>
-          {resumen.total} estudiantes · <strong>{resumen.incluidos}</strong>{" "}
-          incluidos en el análisis · {resumen.excluidos} excluidos
+          {resumen.total} estudiantes ·{" "}
+          {soloPre ? (
+            <>
+              <strong>{resumen.incluidos}</strong> con Pre-Test válido ·{" "}
+              {resumen.excluidos} sin Pre-Test válido
+            </>
+          ) : (
+            <>
+              <strong>{resumen.incluidos}</strong> incluidos en el análisis ·{" "}
+              {resumen.excluidos} excluidos
+            </>
+          )}
         </p>
+
         <table>
           <thead>
             <tr>
@@ -199,40 +228,57 @@ export default function Resultados() {
                   {resumen.pre[n]} ({pct(resumen.pre[n], resumen.incluidos)})
                 </td>
                 <td>
-                  {resumen.post[n]} ({pct(resumen.post[n], resumen.incluidos)})
+                  {soloPre
+                    ? "—"
+                    : `${resumen.post[n]} (${pct(resumen.post[n], resumen.incluidos)})`}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
-        <p>
-          Mejoraron: <strong>{resumen.mejoraron}</strong> · Igual:{" "}
-          <strong>{resumen.iguales}</strong> · Bajaron:{" "}
-          <strong>{resumen.bajaron}</strong>
-        </p>
+
+        {!soloPre && (
+          <p>
+            Mejoraron: <strong>{resumen.mejoraron}</strong> · Igual:{" "}
+            <strong>{resumen.iguales}</strong> · Bajaron:{" "}
+            <strong>{resumen.bajaron}</strong>
+          </p>
+        )}
       </section>
 
       <section>
-        <div className="segmentado" role="group" aria-label="Pruebas a mostrar">
-          {(["ambos", "pre", "post"] as const).map((op) => (
-            <button
-              key={op}
-              type="button"
-              className={vistaNiveles === op ? "activo" : ""}
-              aria-pressed={vistaNiveles === op}
-              onClick={() => setVistaNiveles(op)}
-            >
-              {op === "ambos"
-                ? "Pre y Post"
-                : op === "pre"
-                  ? "Solo Pre-Test"
-                  : "Solo Post-Test"}
-            </button>
-          ))}
-        </div>
+        <h2>Estudiantes por nivel</h2>
+
+        {!soloPre && (
+          <div
+            className="segmentado"
+            role="group"
+            aria-label="Pruebas a mostrar"
+          >
+            {(["ambos", "pre", "post"] as const).map((op) => (
+              <button
+                key={op}
+                type="button"
+                className={vistaNiveles === op ? "activo" : ""}
+                aria-pressed={vistaNiveles === op}
+                onClick={() => setVistaNiveles(op)}
+              >
+                {op === "ambos"
+                  ? "Pre y Post"
+                  : op === "pre"
+                    ? "Solo Pre-Test"
+                    : "Solo Post-Test"}
+              </button>
+            ))}
+          </div>
+        )}
 
         {resumen.incluidos === 0 ? (
-          <p>No hay estudiantes incluidos en el análisis para graficar.</p>
+          <p>
+            {soloPre
+              ? "No hay estudiantes con Pre-Test válido para graficar."
+              : "No hay estudiantes incluidos en el análisis para graficar."}
+          </p>
         ) : (
           <Suspense fallback={<Cargando texto="Cargando gráfica…" />}>
             <GraficaBarras
@@ -245,8 +291,9 @@ export default function Resultados() {
           </Suspense>
         )}
         <p className="ayuda">
-          Porcentaje sobre los {resumen.incluidos} estudiantes incluidos en el
-          análisis.
+          {soloPre
+            ? `Porcentaje sobre los ${resumen.incluidos} estudiantes con Pre-Test válido (aún no hay Post-Test).`
+            : `Porcentaje sobre los ${resumen.incluidos} estudiantes incluidos en el análisis.`}
         </p>
       </section>
 
