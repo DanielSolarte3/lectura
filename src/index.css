@@ -498,6 +498,102 @@ html {
   max-width: 14rem; /* y que nunca ocupe más que esto */
 }
 
+/* ---------- Gráficas ---------- */
+
+.grafica {
+  margin: 0 0 1rem;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 1rem;
+}
+.grafica figcaption {
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+
+.grafica-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.grafica .recharts-wrapper {
+  overflow: hidden;
+}
+
+.segmentado {
+  display: inline-flex;
+  margin-bottom: 0.75rem;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.segmentado button {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.segmentado button + button {
+  border-left: 1px solid var(--borde);
+}
+.segmentado button.activo {
+  background: var(--acento-suave);
+  color: var(--acento-oscuro);
+  font-weight: 600;
+}
+
+.boton-chico {
+  padding: 0.25rem 0.65rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.estado-celda {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  max-width: 18rem;
+}
+
+/* ---------- Ventana ---------- */
+
+dialog.modal {
+  width: min(720px, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  color: var(--texto);
+  background: var(--superficie);
+  box-shadow: 0 20px 50px rgba(16, 24, 40, 0.25);
+}
+dialog.modal::backdrop {
+  background: rgba(17, 24, 39, 0.45);
+}
+.modal-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.1rem;
+  border-bottom: 1px solid var(--borde);
+}
+.modal-cabecera h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.modal-contenido {
+  padding: 1rem 1.1rem 1.25rem;
+}
+.modal .grafica {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
 @media (max-width: 640px) {
   h1 {
     font-size: 1.3rem;
@@ -585,6 +681,17 @@ html {
   /* Login con margen a los lados */
   .login {
     padding: 1.25rem;
+  }
+
+  .segmentado {
+    display: flex;
+    width: 100%;
+  }
+  .segmentado button {
+    flex: 1;
+  }
+  button.boton-chico {
+    min-height: 34px;
   }
 }
 .cargando {

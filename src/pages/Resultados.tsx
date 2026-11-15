@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import Modal from "../components/Modal";
+import {
+  datosNiveles,
+  datosEstudiante,
+  SERIE_PRE,
+  SERIE_POST,
+} from "../lib/graficas";
 import Encabezado from "../components/Encabezado";
 import {
   MIN_RESPUESTAS,
@@ -20,6 +27,7 @@ import {
   ETIQUETA,
   CAMBIO,
   type SumaPregunta,
+  type FilaEstudiante,
 } from "../lib/analisis";
 import { exportarExcel } from "../lib/exportar";
 import Cargando from "../components/Cargando";
@@ -29,6 +37,8 @@ const pct = (n: number, total: number) =>
   total ? `${Math.round((n * 100) / total)}%` : "—";
 const conteo = (i: Resultado | null) =>
   i ? `${i.literal}-${i.inferencial}-${i.critico}` : "—";
+
+const GraficaBarras = lazy(() => import("../components/GraficaBarras"));
 
 export default function Resultados() {
   const [examenes, setExamenes] = useState<ExamenResumen[]>([]);
@@ -93,6 +103,21 @@ export default function Resultados() {
       `resultados-lectura-${fecha}`,
     );
   }
+
+  const [vistaNiveles, setVistaNiveles] = useState<"ambos" | "pre" | "post">(
+    "ambos",
+  );
+  const [verEstudiante, setVerEstudiante] = useState<FilaEstudiante | null>(
+    null,
+  );
+
+  const datosGrafica = useMemo(() => datosNiveles(resumen), [resumen]);
+  const seriesGrafica =
+    vistaNiveles === "pre"
+      ? [SERIE_PRE]
+      : vistaNiveles === "post"
+        ? [SERIE_POST]
+        : [SERIE_PRE, SERIE_POST];
 
   if (cargando) {
     return (
@@ -187,6 +212,46 @@ export default function Resultados() {
       </section>
 
       <section>
+        <h2>Estudiantes por nivel</h2>
+
+        <div className="segmentado" role="group" aria-label="Pruebas a mostrar">
+          {(["ambos", "pre", "post"] as const).map((op) => (
+            <button
+              key={op}
+              type="button"
+              className={vistaNiveles === op ? "activo" : ""}
+              aria-pressed={vistaNiveles === op}
+              onClick={() => setVistaNiveles(op)}
+            >
+              {op === "ambos"
+                ? "Pre y Post"
+                : op === "pre"
+                  ? "Solo Pre-Test"
+                  : "Solo Post-Test"}
+            </button>
+          ))}
+        </div>
+
+        {resumen.incluidos === 0 ? (
+          <p>No hay estudiantes incluidos en el análisis para graficar.</p>
+        ) : (
+          <Suspense fallback={<Cargando texto="Cargando gráfica…" />}>
+            <GraficaBarras
+              titulo="Porcentaje de estudiantes por nivel de lectura"
+              datos={datosGrafica}
+              series={seriesGrafica}
+              porcentaje
+              unidad="estudiantes"
+            />
+          </Suspense>
+        )}
+        <p className="ayuda">
+          Porcentaje sobre los {resumen.incluidos} estudiantes incluidos en el
+          análisis.
+        </p>
+      </section>
+
+      <section>
         <h2>Por estudiante</h2>
         <div className="tabla-scroll">
           <table>
@@ -199,6 +264,7 @@ export default function Resultados() {
                 <th>Post nivel</th>
                 <th>Cambio</th>
                 <th>Estado</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
@@ -211,9 +277,37 @@ export default function Resultados() {
                   <td>{f.post?.nivel ? ETIQUETA[f.post.nivel] : "—"}</td>
                   <td>{f.cambio ? CAMBIO[f.cambio] : "—"}</td>
                   <td>
-                    {f.incluido
-                      ? "Incluido"
-                      : `Excluido: ${f.motivos.join("; ")}`}
+                    <div className="estado-celda">
+                      <span>
+                        {f.incluido
+                          ? "Incluido"
+                          : `Excluido: ${f.motivos.join("; ")}`}
+                      </span>
+                    </div>
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      className="boton-chico"
+                      onClick={() => setVerEstudiante(f)}
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M4 20V11" />
+                        <path d="M10 20V4" />
+                        <path d="M16 20V8" />
+                        <path d="M3 20.5H21" />
+                      </svg>
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -241,6 +335,13 @@ export default function Resultados() {
         Las sumas por pregunta incluyen solo los intentos con al menos{" "}
         {MIN_RESPUESTAS} respuestas en ese examen.
       </p>
+      <Modal
+        abierto={verEstudiante !== null}
+        titulo={verEstudiante ? `Estudiante ${verEstudiante.codigo}` : ""}
+        onCerrar={() => setVerEstudiante(null)}
+      >
+        {verEstudiante && <GraficaEstudiante fila={verEstudiante} />}
+      </Modal>
     </div>
   );
 }
@@ -310,5 +411,35 @@ function TablaSumas({
         </table>
       </div>
     </section>
+  );
+}
+
+function GraficaEstudiante({ fila }: { fila: FilaEstudiante }) {
+  const { datos, series } = useMemo(() => datosEstudiante(fila), [fila]);
+
+  return (
+    <>
+      {!fila.pre && (
+        <p className="editando">Este estudiante no tiene Pre-Test cargado.</p>
+      )}
+      {!fila.post && (
+        <p className="editando">Este estudiante no tiene Post-Test cargado.</p>
+      )}
+      {!fila.incluido && fila.pre && fila.post && (
+        <p className="editando">
+          Excluido del análisis: {fila.motivos.join("; ")}.
+        </p>
+      )}
+
+      <Suspense fallback={<Cargando texto="Cargando gráfica…" />}>
+        <GraficaBarras
+          titulo="Respuestas por opción (% de lo contestado en cada prueba)"
+          datos={datos}
+          series={series}
+          porcentaje
+          unidad="respuestas"
+        />
+      </Suspense>
+    </>
   );
 }
