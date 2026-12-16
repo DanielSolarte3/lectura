@@ -527,11 +527,17 @@ export default function Estudiantes() {
                       <td>
                         {cargadas.length === 0
                           ? "—"
-                          : cargadas.map((t) => (
-                              <span key={t} className="tag">
-                                {t === "pre" ? "Pre" : "Post"}
-                              </span>
-                            ))}
+                          : cargadas.map((t) =>
+                              t === "pre" ? (
+                                <span key={t} className="tag">
+                                  Pre
+                                </span>
+                              ) : (
+                                <span key={t} className="tag naranja">
+                                  Post
+                                </span>
+                              )
+                            )}
                       </td>
 
                       <td className="acciones-fila">

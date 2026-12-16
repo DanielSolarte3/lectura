@@ -289,13 +289,19 @@ button.peligro:hover:not(:disabled) {
 .tag {
   font-size: 0.72rem;
   font-weight: 500;
-  color: var(--ok);
-  background: var(--ok-suave);
-  border: 1px solid #bbf7d0;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
   padding: 0.05rem 0.5rem;
   border-radius: 999px;
   white-space: nowrap;
   align-self: center;
+}
+
+.tag.naranja {
+  color: #c2410c;
+  background: #fff7ed;
+  border-color: #fed7aa;
 }
 
 .estudiante-sel {
